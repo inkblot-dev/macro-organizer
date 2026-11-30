@@ -35,10 +35,6 @@ public sealed class Plugin : IDalamudPlugin
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(MacroManagerWindow);
 
-        CommandManager.AddHandler(MainCommandName, new CommandInfo(OnCommand)
-        {
-            HelpMessage = "Open the Macro Manager window."
-        });
         CommandManager.AddHandler(SwapCommandName, new CommandInfo(OnSwapCommand)
         {
             HelpMessage = "Swap the target and destination macros."
@@ -74,7 +70,6 @@ public sealed class Plugin : IDalamudPlugin
         MacroManagerWindow.Dispose();
         
         // Also remove the command handler.
-        CommandManager.RemoveHandler(MainCommandName);
         CommandManager.RemoveHandler(SwapCommandName);
     }
 
@@ -88,6 +83,38 @@ public sealed class Plugin : IDalamudPlugin
     {
         // In response to the slash command, toggle the display status of our main ui
         Log.Information($"==={PluginInterface.Manifest.Name}: Swap triggered.===");
+        
+        // Parse arguments for target and destination macro IDs.
+        string[] argList = args.Split(' ');
+        if (argList.Length != 2)
+        {
+            Log.Error($"==={PluginInterface.Manifest.Name}: Invalid number of arguments. Expected 2, got {argList.Length}.===");
+            return;
+        }
+        uint tId, dId;
+        if (!uint.TryParse(argList[0], out tId) || !uint.TryParse(argList[1], out dId))
+        {
+            Log.Error($"==={PluginInterface.Manifest.Name}: Invalid argument format. Expected two unsigned integers.===");
+            return;
+        }
+        
+        // Instantiate our helpers.
+        Core.HotbarFixer hbfixer = new(tId, dId);
+        Core.MacroSwapper mswapper = new(tId, dId);
+        
+        // Prep the swap.
+        mswapper.RecordMacros();
+        hbfixer.RecordOccupiedSlots();
+        
+        // Swap.
+        mswapper.SwapTargetAndDestination();
+        hbfixer.ResolveIdChanges();
+        
+        Log.Information($"==={PluginInterface.Manifest.Name}: Swap completed.===");
+        
+        // Dispose of our helpers.
+        mswapper.Dispose();
+        hbfixer.Dispose();
     }
     
     // Define function to open and close windows.
