@@ -5,6 +5,11 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 
 namespace MacroOrganizer.Core;
 
+/// <summary>
+/// Utility for locating macros on hotbars and quickslots, and swapping them.
+/// </summary>
+/// <param name="targetId">The ID of the macro intended to be moved.</param>
+/// <param name="destinationId">The ID of the macro slot intended to be swapped with the target macro.</param>
 public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
 {
     public void Dispose()
@@ -12,15 +17,23 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
         // Dispose logic here
     }
     
+    /// <summary>
+    /// Orchestrator function to record where the target macros are.
+    /// </summary>
     public void RecordOccupiedSlots()
     {
         SearchHotbarsForMacros((targetId, destinationId));
         SearchQuickslotsForMacros((targetId, destinationId));
     }
-
+    
+    /// <summary>
+    /// Orchestrator function to swap the references to each macro as recorded in RecordOccupiedSlots().
+    /// This only affects hotbars and quickslots; this function does not swap macros in the macro list.
+    /// </summary>
     public void ResolveChanges()
     {
         ResolveChangesOnHotbars();
+        ResolveChangesOnQuickslots();
         hm->ReloadAllMacroSlots();
     }
 
@@ -39,7 +52,21 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             hotbarSlot.CommandId = targetId;
         }
     }
-
+    private void ResolveChangesOnQuickslots()
+    {
+        // target -> destination, first
+        foreach (var slot in _quickslotSlotsOccupiedByTarget)
+        {
+            ref var quickslotSlot = ref qpm->Panel0CommandIds[slot.Item2];
+            quickslotSlot = destinationId;
+        }
+        // destination -> target, second
+        foreach (var slot in _quickslotSlotsOccupiedByDestination)
+        {
+            ref var quickslotSlot = ref qpm->Panel0CommandIds[slot.Item2];
+            quickslotSlot = targetId;
+        }
+    }
     private void SearchHotbarsForMacros((uint, uint) macroIds)
     {
         for (int classjob = 0; classjob < hm->SavedHotbars.Length; classjob++)
