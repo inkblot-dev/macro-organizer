@@ -10,19 +10,10 @@ namespace MacroOrganizer;
 
 public sealed class Plugin : IDalamudPlugin
 {
-    [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
-    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
-    [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
-    [PluginService] internal static IClientState ClientState { get; private set; } = null!;
-    [PluginService] internal static IPlayerState PlayerState { get; private set; } = null!;
-    [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
-    [PluginService] internal static IPluginLog Log { get; private set; } = null!;
-
-    public Configuration Configuration { get; init; }
+    private const string MainCommandName = "/mo";
+    private const string SwapCommandName = "/moswap";
 
     public readonly WindowSystem WindowSystem = new("MacroOrganizer");
-    private ConfigWindow ConfigWindow { get; init; }
-    private MacroManagerWindow MacroManagerWindow { get; init; }
 
     public Plugin()
     {
@@ -56,6 +47,18 @@ public sealed class Plugin : IDalamudPlugin
         Log.Information($"===A cool log message from {PluginInterface.Manifest.Name}===");
     }
 
+    [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
+    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
+    [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
+    [PluginService] internal static IClientState ClientState { get; private set; } = null!;
+    [PluginService] internal static IPlayerState PlayerState { get; private set; } = null!;
+    [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
+    [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+
+    public Configuration Configuration { get; init; }
+    private ConfigWindow ConfigWindow { get; init; }
+    private MacroManagerWindow MacroManagerWindow { get; init; }
+
     public void Dispose()
     {
         // Unregister all actions to not leak anything during disposal of plugin
@@ -78,7 +81,7 @@ public sealed class Plugin : IDalamudPlugin
         // In response to the slash command, toggle the display status of our main ui
         MacroManagerWindow.Toggle();
     }
-    
+
     private void OnSwapCommand(string command, string args)
     {
         // In response to the slash command, toggle the display status of our main ui
@@ -116,11 +119,8 @@ public sealed class Plugin : IDalamudPlugin
         mswapper.Dispose();
         hbfixer.Dispose();
     }
-    
+
     // Define function to open and close windows.
     public void ToggleConfigUi() => ConfigWindow.Toggle();
     public void ToggleMacroManagerUi() => MacroManagerWindow.Toggle();
-    
-    private const string MainCommandName = "/mo";
-    private const string SwapCommandName = "/moswap";
 }
