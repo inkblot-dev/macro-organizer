@@ -76,12 +76,6 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(SwapCommandName);
     }
 
-    private void OnCommand(string command, string args)
-    {
-        // In response to the slash command, toggle the display status of our main ui
-        MacroManagerWindow.Toggle();
-    }
-
     private void OnSwapCommand(string command, string args)
     {
         // In response to the slash command, toggle the display status of our main ui
