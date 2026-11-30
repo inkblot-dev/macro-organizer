@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
+
+namespace MacroOrganizer.Core;
+
+public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
+{
+    public void Dispose()
+    {
+        // Dispose logic here
+    }
+    
+    public void RecordOccupiedSlots()
+    {
+        SearchHotbarsForMacros((targetId, destinationId));
+        SearchQuickslotsForMacros((targetId, destinationId));
+    }
+
+    public void ResolveChanges()
+    {
+        ResolveChangesOnHotbars();
+        hm->ReloadAllMacroSlots();
+    }
+
+    private void ResolveChangesOnHotbars()
+    {
+        // target -> destination, first
+        foreach (var slot in _hotbarSlotsOccupiedByTarget)
+        {
+            ref var hotbarSlot = ref hm->SavedHotbars[slot.Item1].Hotbars[slot.Item2].Slots[slot.Item3];
+            hotbarSlot.CommandId = destinationId;
+        }
+        // destination -> target, second
+        foreach (var slot in _hotbarSlotsOccupiedByDestination)
+        {
+            ref var hotbarSlot = ref hm->SavedHotbars[slot.Item1].Hotbars[slot.Item2].Slots[slot.Item3];
+            hotbarSlot.CommandId = targetId;
+        }
+    }
+
+    private void SearchHotbarsForMacros((uint, uint) macroIds)
+    {
+        for (int classjob = 0; classjob < hm->SavedHotbars.Length; classjob++)
+        {
+            for (int bar = 0; bar < hm->SavedHotbars[classjob].Hotbars.Length; bar++)
+            {
+                for(int slot = 0; slot < hm->SavedHotbars[classjob].Hotbars[bar].Slots.Length; slot++)
+                {
+                    var hotbarSlot = hm->SavedHotbars[classjob].Hotbars[bar].Slots[slot];
+                    if (hotbarSlot.CommandType != RaptureHotbarModule.HotbarSlotType.Macro)
+                        continue;
+                    if (hotbarSlot.CommandId == macroIds.Item1)
+                        _hotbarSlotsOccupiedByTarget.Add((classjob, bar, slot));
+                    if (hotbarSlot.CommandId == macroIds.Item2)
+                        _hotbarSlotsOccupiedByDestination.Add((classjob, bar, slot));
+                }
+            }
+        }
+    }
+    private void SearchQuickslotsForMacros((uint, uint) macroIds)
+    {
+        // quickslots are hilariously annoying, since each panel is its own set of parallel arrays.
+        // as such, we will need to iterate through each panel manually instead of looping each panel.
+        // seriously SE is it so hard to make this iterable?
+        
+        // panel 0
+        for (int i = 0; i < 25; i++)
+        {
+            if (qpm->Panel0CommandTypes[i] != RaptureHotbarModule.HotbarSlotType.Macro)
+                continue;
+            if (qpm->Panel0CommandIds[i] == macroIds.Item1)
+                _quickslotSlotsOccupiedByTarget.Add((0, i));
+            if (qpm->Panel0CommandIds[i] == macroIds.Item2)
+                _quickslotSlotsOccupiedByDestination.Add((0, i));
+        }
+        // panel 1
+        for (int i = 0; i < 25; i++)
+        {
+            if (qpm->Panel1CommandTypes[i] != RaptureHotbarModule.HotbarSlotType.Macro)
+                continue;
+            if (qpm->Panel1CommandIds[i] == macroIds.Item1)
+                _quickslotSlotsOccupiedByTarget.Add((1, i));
+            if (qpm->Panel1CommandIds[i] == macroIds.Item2)
+                _quickslotSlotsOccupiedByDestination.Add((1, i));
+        }
+        // panel 2
+        for (int i = 0; i < 25; i++)
+        {
+            if (qpm->Panel2CommandTypes[i] != RaptureHotbarModule.HotbarSlotType.Macro)
+                continue;
+            if (qpm->Panel2CommandIds[i] == macroIds.Item1)
+                _quickslotSlotsOccupiedByTarget.Add((2, i));
+            if (qpm->Panel2CommandIds[i] == macroIds.Item2)
+                _quickslotSlotsOccupiedByDestination.Add((2, i));
+        }
+        // panel 3
+        for (int i = 0; i < 25; i++)
+        {
+            if (qpm->Panel3CommandTypes[i] != RaptureHotbarModule.HotbarSlotType.Macro)
+                continue;
+            if (qpm->Panel3CommandIds[i] == macroIds.Item1)
+                _quickslotSlotsOccupiedByTarget.Add((3, i));
+            if (qpm->Panel3CommandIds[i] == macroIds.Item2)
+                _quickslotSlotsOccupiedByDestination.Add((3, i));
+        }
+    }
+    
+    private readonly RaptureHotbarModule* hm = RaptureHotbarModule.Instance();
+    private readonly QuickPanelModule* qpm = QuickPanelModule.Instance();
+    private readonly uint targetId = targetId; // we could pass the whole macro, but realistically we only need the ID.
+    private readonly uint destinationId = destinationId; // "
+    /// <remarks>(classjob, bar, slot)</remarks>
+    public List<(int, int, int)> _hotbarSlotsOccupiedByTarget = new(); // there is a struct for hotbar slots, but memory can change. to be safe, we will save it as <classjob, bar, slot> pairs.
+    /// <remarks>(classjob, bar, slot)</remarks>
+    public List<(int, int, int)> _hotbarSlotsOccupiedByDestination = new(); // "
+    /// <remarks>(panel, index)</remarks>
+    public List<(int, int)> _quickslotSlotsOccupiedByTarget = new(); // quickslots don't have a struct, but they are still separated by panels. we will save it as <panel, index> pairs.
+    /// <remarks>(panel, index)</remarks>
+    public List<(int, int)> _quickslotSlotsOccupiedByDestination = new(); // "
+}

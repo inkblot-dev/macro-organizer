@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <!-- Manifest fields (see https://github.com/goatcorp/DalamudPackager/blob/827d88dc/DalamudPackager/DalamudPackager.cs#L420) -->
+    <Author>Inkblot dev</Author>
+    <Name>Macro Organizer</Name>
+    <Punchline>Is reorganizing your macros a pain? Don't want to unbind everything? This fixes that.</Punchline>
+    <Description>Macro Organizer helps you easily reorganize your macros without having to unbind everything. Simply specify a target macro, and a destination.</Description>
+    <RepoUrl>https://github.com/inkblot-dev/macro-organizer</RepoUrl>
+    <Tags>macros;organization;qol</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\Data\goat.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+</Project>

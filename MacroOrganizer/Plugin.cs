@@ -4,9 +4,9 @@ using Dalamud.Plugin;
 using System.IO;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
-using SamplePlugin.Windows;
+using MacroOrganizer.Windows;
 
-namespace SamplePlugin;
+namespace MacroOrganizer;
 
 public sealed class Plugin : IDalamudPlugin
 {
@@ -18,30 +18,30 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
-    private const string CommandName = "/pmycommand";
-
     public Configuration Configuration { get; init; }
 
-    public readonly WindowSystem WindowSystem = new("SamplePlugin");
+    public readonly WindowSystem WindowSystem = new("MacroOrganizer");
     private ConfigWindow ConfigWindow { get; init; }
-    private MainWindow MainWindow { get; init; }
+    private MacroManagerWindow MacroManagerWindow { get; init; }
 
     public Plugin()
     {
+        // Grab our config settings when this class is instantiated. Null-safe.
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        // You might normally want to embed resources and load them from the manifest stream
-        var goatImagePath = Path.Combine(PluginInterface.AssemblyLocation.Directory?.FullName!, "goat.png");
-
         ConfigWindow = new ConfigWindow(this);
-        MainWindow = new MainWindow(this, goatImagePath);
-
+        MacroManagerWindow = new MacroManagerWindow(plugin: this);
+        
         WindowSystem.AddWindow(ConfigWindow);
-        WindowSystem.AddWindow(MainWindow);
+        WindowSystem.AddWindow(MacroManagerWindow);
 
-        CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
+        CommandManager.AddHandler(MainCommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "A useful message to display in /xlhelp"
+            HelpMessage = "Open the Macro Manager window."
+        });
+        CommandManager.AddHandler(SwapCommandName, new CommandInfo(OnSwapCommand)
+        {
+            HelpMessage = "Swap the target and destination macros."
         });
 
         // Tell the UI system that we want our windows to be drawn through the window system
@@ -52,7 +52,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
 
         // Adds another button doing the same but for the main ui of the plugin
-        PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
+        PluginInterface.UiBuilder.OpenMainUi += ToggleMacroManagerUi;
 
         // Add a simple message to the log with level set to information
         // Use /xllog to open the log window in-game
@@ -65,22 +65,35 @@ public sealed class Plugin : IDalamudPlugin
         // Unregister all actions to not leak anything during disposal of plugin
         PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
-        PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
+        PluginInterface.UiBuilder.OpenMainUi -= ToggleMacroManagerUi;
         
         WindowSystem.RemoveAllWindows();
-
+        
+        // When the plugin stops, dispose all windows.
         ConfigWindow.Dispose();
-        MainWindow.Dispose();
-
-        CommandManager.RemoveHandler(CommandName);
+        MacroManagerWindow.Dispose();
+        
+        // Also remove the command handler.
+        CommandManager.RemoveHandler(MainCommandName);
+        CommandManager.RemoveHandler(SwapCommandName);
     }
 
     private void OnCommand(string command, string args)
     {
         // In response to the slash command, toggle the display status of our main ui
-        MainWindow.Toggle();
+        MacroManagerWindow.Toggle();
     }
     
+    private void OnSwapCommand(string command, string args)
+    {
+        // In response to the slash command, toggle the display status of our main ui
+        Log.Information($"==={PluginInterface.Manifest.Name}: Swap triggered.===");
+    }
+    
+    // Define function to open and close windows.
     public void ToggleConfigUi() => ConfigWindow.Toggle();
-    public void ToggleMainUi() => MainWindow.Toggle();
+    public void ToggleMacroManagerUi() => MacroManagerWindow.Toggle();
+    
+    private const string MainCommandName = "/mo";
+    private const string SwapCommandName = "/moswap";
 }
