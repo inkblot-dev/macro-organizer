@@ -12,11 +12,29 @@ namespace MacroOrganizer.Core;
 /// <param name="destinationId">The ID of the macro slot intended to be swapped with the target macro.</param>
 public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
 {
+    private readonly uint destinationId = destinationId; // "
+
+    private readonly RaptureHotbarModule* hm = RaptureHotbarModule.Instance();
+    private readonly QuickPanelModule* qpm = QuickPanelModule.Instance();
+    private readonly uint targetId = targetId; // we could pass the whole macro, but realistically we only need the ID.
+
+    /// <remarks>(classjob, bar, slot)</remarks>
+    public List<(int, int, int)> _hotbarSlotsOccupiedByDestination = new(); // "
+
+    /// <remarks>(classjob, bar, slot)</remarks>
+    public List<(int, int, int)> _hotbarSlotsOccupiedByTarget = new(); // there is a struct for hotbar slots, but memory can change. to be safe, we will save it as <classjob, bar, slot> pairs.
+
+    /// <remarks>(panel, index)</remarks>
+    public List<(int, int)> _quickslotSlotsOccupiedByDestination = new(); // "
+
+    /// <remarks>(panel, index)</remarks>
+    public List<(int, int)> _quickslotSlotsOccupiedByTarget = new(); // quickslots don't have a struct, but they are still separated by panels. we will save it as <panel, index> pairs.
+
     public void Dispose()
     {
         // Dispose logic here
     }
-    
+
     /// <summary>
     /// Orchestrator function to record where the target macros are.
     /// </summary>
@@ -25,7 +43,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
         SearchHotbarsForMacroIds((targetId, destinationId));
         SearchQuickslotsForMacroIds((targetId, destinationId));
     }
-    
+
     /// <summary>
     /// Orchestrator function to swap the references to each macro as recorded in RecordOccupiedSlots().
     /// This only affects hotbars and quickslots; this function does not swap macros in the macro list.
@@ -52,6 +70,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             hotbarSlot.CommandId = targetId;
         }
     }
+
     private void ResolveIdChangesOnQuickslots()
     {
         // target -> destination, first
@@ -67,6 +86,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             quickslotSlot = targetId;
         }
     }
+
     private void SearchHotbarsForMacroIds((uint, uint) macroIds)
     {
         for (int classjob = 0; classjob < hm->SavedHotbars.Length; classjob++)
@@ -86,6 +106,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             }
         }
     }
+
     private void SearchQuickslotsForMacroIds((uint, uint) macroIds)
     {
         // quickslots are hilariously annoying, since each panel is its own set of parallel arrays.
@@ -133,17 +154,4 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
                 _quickslotSlotsOccupiedByDestination.Add((3, i));
         }
     }
-    
-    private readonly RaptureHotbarModule* hm = RaptureHotbarModule.Instance();
-    private readonly QuickPanelModule* qpm = QuickPanelModule.Instance();
-    private readonly uint targetId = targetId; // we could pass the whole macro, but realistically we only need the ID.
-    private readonly uint destinationId = destinationId; // "
-    /// <remarks>(classjob, bar, slot)</remarks>
-    public List<(int, int, int)> _hotbarSlotsOccupiedByTarget = new(); // there is a struct for hotbar slots, but memory can change. to be safe, we will save it as <classjob, bar, slot> pairs.
-    /// <remarks>(classjob, bar, slot)</remarks>
-    public List<(int, int, int)> _hotbarSlotsOccupiedByDestination = new(); // "
-    /// <remarks>(panel, index)</remarks>
-    public List<(int, int)> _quickslotSlotsOccupiedByTarget = new(); // quickslots don't have a struct, but they are still separated by panels. we will save it as <panel, index> pairs.
-    /// <remarks>(panel, index)</remarks>
-    public List<(int, int)> _quickslotSlotsOccupiedByDestination = new(); // "
 }
