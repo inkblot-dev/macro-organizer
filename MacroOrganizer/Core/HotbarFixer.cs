@@ -22,22 +22,22 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
     /// </summary>
     public void RecordOccupiedSlots()
     {
-        SearchHotbarsForMacros((targetId, destinationId));
-        SearchQuickslotsForMacros((targetId, destinationId));
+        SearchHotbarsForMacroIds((targetId, destinationId));
+        SearchQuickslotsForMacroIds((targetId, destinationId));
     }
     
     /// <summary>
     /// Orchestrator function to swap the references to each macro as recorded in RecordOccupiedSlots().
     /// This only affects hotbars and quickslots; this function does not swap macros in the macro list.
     /// </summary>
-    public void ResolveChanges()
+    public void ResolveIdChanges()
     {
-        ResolveChangesOnHotbars();
-        ResolveChangesOnQuickslots();
+        ResolveIdChangesOnHotbars();
+        ResolveIdChangesOnQuickslots();
         hm->ReloadAllMacroSlots();
     }
 
-    private void ResolveChangesOnHotbars()
+    private void ResolveIdChangesOnHotbars()
     {
         // target -> destination, first
         foreach (var slot in _hotbarSlotsOccupiedByTarget)
@@ -52,7 +52,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             hotbarSlot.CommandId = targetId;
         }
     }
-    private void ResolveChangesOnQuickslots()
+    private void ResolveIdChangesOnQuickslots()
     {
         // target -> destination, first
         foreach (var slot in _quickslotSlotsOccupiedByTarget)
@@ -67,7 +67,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             quickslotSlot = targetId;
         }
     }
-    private void SearchHotbarsForMacros((uint, uint) macroIds)
+    private void SearchHotbarsForMacroIds((uint, uint) macroIds)
     {
         for (int classjob = 0; classjob < hm->SavedHotbars.Length; classjob++)
         {
@@ -86,7 +86,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             }
         }
     }
-    private void SearchQuickslotsForMacros((uint, uint) macroIds)
+    private void SearchQuickslotsForMacroIds((uint, uint) macroIds)
     {
         // quickslots are hilariously annoying, since each panel is its own set of parallel arrays.
         // as such, we will need to iterate through each panel manually instead of looping each panel.

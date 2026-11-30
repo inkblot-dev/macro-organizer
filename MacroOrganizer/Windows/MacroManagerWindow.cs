@@ -38,7 +38,7 @@ public class MacroManagerWindow(Plugin plugin)
         {
             ImGui.Text($"Quickslot: Panel {slot.Item1}, Index {slot.Item2}");
         }
-        hbFixer.ResolveChanges();
+        hbFixer.ResolveIdChanges();
     }
     
     private readonly Plugin plugin = plugin;
