@@ -6,7 +6,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 namespace MacroOrganizer.Core;
 
 /// <summary>
-/// Utility for locating macros on hotbars and quickslots, and swapping them.
+/// Helper for locating macros on hotbars and quickslots, and swapping them.
 /// </summary>
 /// <param name="targetId">The ID of the macro intended to be moved.</param>
 /// <param name="destinationId">The ID of the macro slot intended to be swapped with the target macro.</param>
@@ -22,13 +22,17 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
     public List<(int, int, int)> _hotbarSlotsOccupiedByDestination = new(); // "
 
     /// <remarks>(classjob, bar, slot)</remarks>
-    public List<(int, int, int)> _hotbarSlotsOccupiedByTarget = new(); // there is a struct for hotbar slots, but memory can change. to be safe, we will save it as <classjob, bar, slot> pairs.
+    public List<(int, int, int)>
+        _hotbarSlotsOccupiedByTarget =
+            new(); // there is a struct for hotbar slots, but memory can change. to be safe, we will save it as <classjob, bar, slot> pairs.
 
     /// <remarks>(panel, index)</remarks>
     public List<(int, int)> _quickslotSlotsOccupiedByDestination = new(); // "
 
     /// <remarks>(panel, index)</remarks>
-    public List<(int, int)> _quickslotSlotsOccupiedByTarget = new(); // quickslots don't have a struct, but they are still separated by panels. we will save it as <panel, index> pairs.
+    public List<(int, int)>
+        _quickslotSlotsOccupiedByTarget =
+            new(); // quickslots don't have a struct, but they are still separated by panels. we will save it as <panel, index> pairs.
 
     public void Dispose()
     {
@@ -63,6 +67,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             ref var hotbarSlot = ref hm->SavedHotbars[slot.Item1].Hotbars[slot.Item2].Slots[slot.Item3];
             hotbarSlot.CommandId = destinationId;
         }
+
         // destination -> target, second
         foreach (var slot in _hotbarSlotsOccupiedByDestination)
         {
@@ -79,6 +84,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             ref var quickslotSlot = ref qpm->Panel0CommandIds[slot.Item2];
             quickslotSlot = destinationId;
         }
+
         // destination -> target, second
         foreach (var slot in _quickslotSlotsOccupiedByDestination)
         {
@@ -93,7 +99,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
         {
             for (int bar = 0; bar < hm->SavedHotbars[classjob].Hotbars.Length; bar++)
             {
-                for(int slot = 0; slot < hm->SavedHotbars[classjob].Hotbars[bar].Slots.Length; slot++)
+                for (int slot = 0; slot < hm->SavedHotbars[classjob].Hotbars[bar].Slots.Length; slot++)
                 {
                     var hotbarSlot = hm->SavedHotbars[classjob].Hotbars[bar].Slots[slot];
                     if (hotbarSlot.CommandType != RaptureHotbarModule.HotbarSlotType.Macro)
@@ -112,7 +118,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
         // quickslots are hilariously annoying, since each panel is its own set of parallel arrays.
         // as such, we will need to iterate through each panel manually instead of looping each panel.
         // seriously SE is it so hard to make this iterable?
-        
+
         // panel 0
         for (int i = 0; i < 25; i++)
         {
@@ -123,6 +129,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             if (qpm->Panel0CommandIds[i] == macroIds.Item2)
                 _quickslotSlotsOccupiedByDestination.Add((0, i));
         }
+
         // panel 1
         for (int i = 0; i < 25; i++)
         {
@@ -133,6 +140,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             if (qpm->Panel1CommandIds[i] == macroIds.Item2)
                 _quickslotSlotsOccupiedByDestination.Add((1, i));
         }
+
         // panel 2
         for (int i = 0; i < 25; i++)
         {
@@ -143,6 +151,7 @@ public unsafe class HotbarFixer(uint targetId, uint destinationId) : IDisposable
             if (qpm->Panel2CommandIds[i] == macroIds.Item2)
                 _quickslotSlotsOccupiedByDestination.Add((2, i));
         }
+
         // panel 3
         for (int i = 0; i < 25; i++)
         {

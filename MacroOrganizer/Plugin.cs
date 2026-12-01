@@ -96,21 +96,21 @@ public sealed class Plugin : IDalamudPlugin
         }
         
         // Instantiate our helpers.
-        Core.HotbarFixer hbfixer = new(tId, dId);
+        // Core.HotbarFixer hbfixer = new(tId, dId); // Made redundant by MacroSwapper refactor.
         Core.MacroSwapper mswapper = new(tId, dId);
         
         // Prep the swap.
-        hbfixer.RecordOccupiedSlots();
+        // hbfixer.RecordOccupiedSlots(); // Made redundant by MacroSwapper refactor.
         
         // Swap.
         mswapper.SwapTargetAndDestination();
-        hbfixer.ResolveIdChanges();
+        //hbfixer.ResolveIdChanges(); //Made redundant by MacroSwapper refactor.
         
         Log.Information($"==={PluginInterface.Manifest.Name}: Swap completed.===");
         
         // Dispose of our helpers.
         mswapper.Dispose();
-        hbfixer.Dispose();
+        // hbfixer.Dispose(); // Made redundant by MacroSwapper refactor.
     }
 
     // Define function to open and close windows.

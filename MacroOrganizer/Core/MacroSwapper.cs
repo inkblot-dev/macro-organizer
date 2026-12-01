@@ -4,19 +4,19 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 namespace MacroOrganizer.Core;
 
 /// <summary>
-///     Utility for swapping macros in the macro list.
+/// Helper for swapping macros in the macro list.
 /// </summary>
 public unsafe class MacroSwapper(uint targId, uint destId) : IDisposable
 {
     /// <summary>
-    ///     Macro manager instance reference.
+    /// Macro manager instance reference.
     /// </summary>
     private readonly RaptureMacroModule* mm = RaptureMacroModule.Instance();
 
     public void Dispose() { }
 
     /// <summary>
-    ///     Swaps the target and destination macros in the macro list.
+    /// Swaps the target and destination macros in the macro list.
     /// </summary>
     public void SwapTargetAndDestination()
     {
