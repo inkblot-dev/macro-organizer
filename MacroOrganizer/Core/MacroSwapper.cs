@@ -1,67 +1,43 @@
 using System;
-using Dalamud.Bindings.ImGui;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 
 namespace MacroOrganizer.Core;
 
 /// <summary>
-/// Utility for swapping macros in the macro list.
+///     Utility for swapping macros in the macro list.
 /// </summary>
-public unsafe class MacroSwapper (uint targetId, uint destinationId) : IDisposable
+public unsafe class MacroSwapper(uint targId, uint destId) : IDisposable
 {
     /// <summary>
-    /// Macro manager instance reference.
+    ///     Macro manager instance reference.
     /// </summary>
     private readonly RaptureMacroModule* mm = RaptureMacroModule.Instance();
 
-    private bool _hasRecorded = false;
-    private RaptureMacroModule.Macro _destinationCopy;
-    private RaptureMacroModule.Macro _targetCopy;
-
-    public void Dispose()
-    {
-        // Dispose logic here
-    }
+    public void Dispose() { }
 
     /// <summary>
-    /// Records the macro struct of the target and destination macros.
+    ///     Swaps the target and destination macros in the macro list.
     /// </summary>
-    public void RecordMacros()
-    {
-        _targetCopy = GetMacroById(targetId);
-        _destinationCopy = GetMacroById(destinationId);
-        _hasRecorded = true;
-    }
-
-    /// <summary>
-    /// Returns the macro struct of the macro with the given ID.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <returns>The dereferenced struct of the macro at that ID.</returns>
-    public RaptureMacroModule.Macro GetMacroById(uint id)
-    {
-        if (id > 199)
-            return new(); // invalid macro id, return empty macro info (i think? this needs tested)
-        
-        RaptureMacroModule.Macro op = *(mm->GetMacro(set: id / 100, index: id % 100));
-        return op;
-    }
-    
-    /// <summary>
-    /// Swaps the target and destination macros in the macro list.
-    /// </summary>
-    /// <remarks>
-    /// A copy has to have been recorded first.
-    /// </remarks>
     public void SwapTargetAndDestination()
     {
-        if (!_hasRecorded)
-            return; // safety mechanism. ill make this more verbose later.
-        
-        // Swap the target and destination macros in the macro list.
-        RaptureMacroModule.Macro* targetMacro = mm->GetMacro(set: targetId / 100, index: targetId % 100);
-        *targetMacro = _destinationCopy;
-        RaptureMacroModule.Macro* destinationMacro = mm->GetMacro(set: destinationId / 100, index: destinationId % 100);
-        *destinationMacro = _targetCopy;
+        var dest = mm->GetMacro(destId / 100, destId % 100);
+        var targ = mm->GetMacro(targId / 100, targId % 100);
+
+        // Record the destination macro.
+        var stash = stackalloc RaptureMacroModule.Macro[1];
+        stash->Copy(dest);
+
+        // Copy the target macro to the destination slot.
+        dest->Copy(targ);
+
+        // Copy the stashed destination macro to the target slot.
+        targ->Copy(stash);
+
+        // Release the string buffers in the stash.
+        stash->Clear();
+
+        mm->SetSavePendingFlag(true, 0);
+        mm->SetSavePendingFlag(true, 1);
+        mm->IsSavePending = true;
     }
 }

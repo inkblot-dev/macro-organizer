@@ -100,7 +100,6 @@ public sealed class Plugin : IDalamudPlugin
         Core.MacroSwapper mswapper = new(tId, dId);
         
         // Prep the swap.
-        mswapper.RecordMacros();
         hbfixer.RecordOccupiedSlots();
         
         // Swap.
