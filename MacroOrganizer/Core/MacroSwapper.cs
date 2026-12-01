@@ -10,7 +10,7 @@ namespace MacroOrganizer.Core;
 public unsafe class MacroSwapper (uint targetId, uint destinationId) : IDisposable
 {
     /// <summary>
-    /// Macro mananger instance reference.
+    /// Macro manager instance reference.
     /// </summary>
     private readonly RaptureMacroModule* mm = RaptureMacroModule.Instance();
 
