@@ -4,6 +4,7 @@ using Dalamud.Plugin;
 using System.IO;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using MacroOrganizer.Windows;
 
 namespace MacroOrganizer;
@@ -107,6 +108,13 @@ public sealed class Plugin : IDalamudPlugin
         //hbfixer.ResolveIdChanges(); //Made redundant by MacroSwapper refactor.
         
         Log.Information($"==={PluginInterface.Manifest.Name}: Swap completed.===");
+
+        // Clean up hotbars.
+        unsafe
+        {
+            RaptureHotbarModule.Instance()->ReloadAllMacroSlots();
+            // One day, we need to reload quickslots too (but there's no signature for that rn).
+        }
         
         // Dispose of our helpers.
         mswapper.Dispose();
