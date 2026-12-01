@@ -43,8 +43,8 @@ public unsafe class MacroSwapper (uint targetId, uint destinationId) : IDisposab
         if (id > 199)
             return new(); // invalid macro id, return empty macro info (i think? this needs tested)
         
-        _targetCopy = *(mm->GetMacro(set: targetId / 100, index: targetId % 100));
-        return _targetCopy;
+        RaptureMacroModule.Macro op = *(mm->GetMacro(set: id / 100, index: id % 100));
+        return op;
     }
     
     /// <summary>
