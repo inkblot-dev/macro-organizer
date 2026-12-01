@@ -4,6 +4,7 @@ using Dalamud.Plugin;
 using System.IO;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using MacroOrganizer.Windows;
 
@@ -109,10 +110,13 @@ public sealed class Plugin : IDalamudPlugin
         
         Log.Information($"==={PluginInterface.Manifest.Name}: Swap completed.===");
 
-        // Clean up hotbars.
+        // Clean things up visually.
         unsafe
         {
             RaptureHotbarModule.Instance()->ReloadAllMacroSlots();
+            var amm = (AgentMacro*) AgentModule.Instance()->GetAgentByInternalId(AgentId.Macro);
+            amm->OpenMacro(tId / 100, tId % 100);
+            amm->OpenMacro(dId / 100, dId % 100);
             // One day, we need to reload quickslots too (but there's no signature for that rn).
         }
         
